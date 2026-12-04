@@ -10,6 +10,8 @@ tags; registry publishing is tracked in
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-04
+
 ### Documentation
 
 - README's longer reference sections ("All-caps words in action",
