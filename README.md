@@ -20,13 +20,12 @@ for a rundown of what changed from 1.0.
   the prefix, location, time-of-day (after the last free ` - ` dash) and
   scene number (`#1#`) exposed as separate child nodes; forced headings
   remain a single unstructured node
-- Action, including forced `!ACTION` and all-caps words (a character's
-  first introduction, a notable sound/prop, or a camera-relevant
-  element — see [All-caps words in action](#all-caps-words-in-action)
-  below)
-- Character cues and dialogue, including extensions (`(V.O.)`), forced `@Characters`,
-  and the `^` dual-dialogue marker, plus dual dialogue (two adjacent
-  cues laid out side by side, spec's `^` marker on the second)
+- Action, including forced `!ACTION` and all-caps words for a character's
+  first introduction, a notable sound/prop, or a camera-relevant element
+  (see [All-caps words in action](#all-caps-words-in-action) below)
+- Character cues and dialogue, including extensions (`(V.O.)`), forced
+  `@Characters`, and dual dialogue (two adjacent cues laid out side by
+  side, spec's `^` marker on the second)
 - Inline emphasis inside action, dialogue, parenthetical, centered and
   title-page text: `*italics*`, `**bold**`, `***bold italics***` and
   `_underline_`, including the spec's flanking rule (spaces adjacent to
@@ -44,18 +43,18 @@ for a rundown of what changed from 1.0.
 
 Contributions welcome — see `test/corpus/` for what's covered case by case.
 
-### All-caps words in action
+<details>
+<summary><h3 id="all-caps-words-in-action">All-caps words in action</h3></summary>
 
 Screenwriting convention sets certain words in action lines in all
 capitals: a character's first introduction, a significant sound or
 prop, or a camera-relevant element. This is a heuristic, not a semantic
-judgement — the grammar has no way to know *why* a given run of
-capitals was written that way, so it highlights the convention's
-surface form (a run of one or more all-caps words, minimum two
-characters each, joined by single spaces) rather than any particular
-meaning. It's scoped to action text only (including forced `!ACTION`),
-not dialogue, lyrics, synopses or title values, since those aren't part
-of the convention.
+judgement — the grammar can't know *why* a run of capitals was written
+that way, so it highlights the convention's surface form (a run of one
+or more all-caps words, minimum two characters each, joined by single
+spaces) rather than any particular meaning. It's scoped to action text
+only (including forced `!ACTION`), not dialogue, lyrics, synopses or
+title values, since those aren't part of the convention.
 
 Being a surface-level heuristic, it fires on real false positives too,
 which any consumer building on this node (a highlighter, or a
@@ -77,11 +76,11 @@ coincide, but not always. A per-project curated list to disambiguate
 this is tracked as a possible future companion-plugin feature
 ([#64](https://github.com/griff-rees/tree-sitter-fountain/issues/64)).
 
-Clause/sentence punctuation (English-specific: `,`, `.`, `:`, `;`, `!`,
-`?`, `"`, and `--` used as a dash) is never absorbed into the word —
-"BAND,", "JACK.", "STOP!" and "WHAT?" highlight as
-"BAND"/"JACK"/"STOP"/"WHAT", and "TIME: NOW" as two separate words, not
-one. Other punctuation stays part of the word: a single hyphen still
+**Punctuation handling.** Clause/sentence punctuation (English-specific:
+`,`, `.`, `:`, `;`, `!`, `?`, `"`, and `--` used as a dash) is never
+absorbed into the word — "BAND,", "JACK.", "STOP!" and "WHAT?" highlight
+as "BAND"/"JACK"/"STOP"/"WHAT", and "TIME: NOW" as two separate words,
+not one. Other punctuation stays part of the word: a single hyphen still
 joins a compound word ("T-1000", "DEAD-END"), an apostrophe still holds
 a contraction together ("CONT'D"), and `&` needs no special handling —
 it isn't a letter or digit, so "BRICK & STEEL" already comes out as two
@@ -91,19 +90,20 @@ closing single quote, a single-quoted word like 'STOP' keeps its
 closing quote — fixing that would need distinguishing the two uses,
 which this grammar doesn't track.
 
-A related, separate convention covers how a screenplay signals its own
-ending. Per the [Fountain spec](https://fountain.io/syntax), a bare
-`THE END` line is plain action — it gets no special treatment, and (per
-the same character-cue-vs-action ambiguity that a lone all-caps line
-like `BRICK AND STEEL` already has to resolve) doesn't even get
+**THE END and other endings.** Per the [Fountain spec](https://fountain.io/syntax),
+a bare `THE END` line is plain action — it gets no special treatment,
+and (per the same character-cue-vs-action ambiguity that a lone all-caps
+line like `BRICK AND STEEL` already has to resolve) doesn't even get
 all-caps highlighting when it's the only line in its paragraph. The two
-spec-conformant ending forms are centered text (`> THE END <`, as in
-the *Brick & Steel* sample) or a forced transition (`> FADE OUT.`) —
-either renders as its own distinct, highlighted node. Writing `THE END`
-as its own line partway through an action paragraph (with a preceding
+spec-conformant ending forms are centered text (`> THE END <`, as in the
+*Brick & Steel* sample) or a forced transition (`> FADE OUT.`) — either
+renders as its own distinct, highlighted node. Writing `THE END` as its
+own line partway through an action paragraph (with a preceding
 non-blank line) *does* still pick up all-caps highlighting, just not
 the more emphatic centered/transition treatment a true ending
 convention gets.
+
+</details>
 
 ## Using with Neovim
 
@@ -136,7 +136,8 @@ for VS Code).
    cp queries/highlights.scm ~/.config/nvim/queries/fountain/highlights.scm
    ```
 
-### Colour fallbacks for emphasis
+<details>
+<summary><h3>Colour fallbacks for emphasis</h3></summary>
 
 `italic`, `bold`, `bold_italic` and `underline` each carry a semantic
 highlight capture (`@markup.italic`, `@markup.strong`,
@@ -156,12 +157,13 @@ always stays visible regardless of what your setup renders.
 
 If you've verified your own terminal/font already renders one or more
 of these attributes correctly, the matching colour line is redundant
-for you — since a tree-sitter query can't detect that automatically
-(there's no portable way to introspect terminal/font glyph support),
+for you — since a tree-sitter query can't detect that automatically,
 trimming it is a manual, one-line edit to your own installed copy:
 delete `(italic) @property`, `(bold) @attribute`,
 `(bold_italic) @function` and/or `(underline) @type` for whichever
 you've confirmed you don't need.
+
+</details>
 
 ## Development
 
@@ -174,6 +176,11 @@ npx tree-sitter test         # run the corpus tests in test/corpus/
 npx tree-sitter parse examples/brick-and-steel.fountain
 ```
 
+Note that the tree-sitter CLI parses the regular expressions in `grammar.js`
+with the syntax of Rust's [`regex` crate](https://docs.rs/regex/latest/regex/#syntax),
+which is stricter than JavaScript's (e.g. `[` must be escaped inside a
+character class).
+
 ### Releasing
 
 Each merged PR gets its own release, so regressions can be bisected by
@@ -185,12 +192,8 @@ tag `vX.Y.Z` and push it. New features bump the minor digit, fixes the
 patch digit. Registry publishing is tracked in
 [#15](https://github.com/griff-rees/tree-sitter-fountain/issues/15).
 
-Note that the tree-sitter CLI parses the regular expressions in `grammar.js`
-with the syntax of Rust's [`regex` crate](https://docs.rs/regex/latest/regex/#syntax),
-which is stricter than JavaScript's (e.g. `[` must be escaped inside a
-character class).
-
-### Design
+<details>
+<summary><h3>Design</h3></summary>
 
 Fountain gives meaning to each line of text according to its content *and*
 the blank lines around it — an uppercase line is a character cue only when
@@ -203,7 +206,7 @@ exception to the line-as-one-token rule: they are split into smaller
 tokens so their prefix, location, time and scene number appear as
 separate nodes. See the commentary in `grammar.js` for details.
 
-### Glossary
+#### Glossary
 
 - **GLR parsing** — short for "generalized left-to-right,
   rightmost-derivation" parsing. An ordinary LR parser reads tokens left
@@ -221,6 +224,8 @@ separate nodes. See the commentary in `grammar.js` for details.
   [`lib/src/parser.c`](https://github.com/tree-sitter/tree-sitter/blob/master/lib/src/parser.c)
   and [`lib/src/stack.c`](https://github.com/tree-sitter/tree-sitter/blob/master/lib/src/stack.c)
   (the latter holds the parallel parse stacks).
+
+</details>
 
 ## Contributing
 

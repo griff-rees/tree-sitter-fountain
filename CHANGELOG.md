@@ -10,6 +10,17 @@ tags; registry publishing is tracked in
 
 ## [Unreleased]
 
+### Documentation
+
+- README's longer reference sections ("All-caps words in action",
+  "Colour fallbacks for emphasis", "Design" with its glossary) now sit
+  in collapsible `<details>` blocks, so the overview reads at a glance.
+  - The all-caps section's punctuation and ending-convention parts get
+    bold lead-ins.
+  - The note on tree-sitter's Rust `regex` syntax moves from
+    "Releasing" to "Development", where it's relevant.
+  - Light wording tightening in the feature list.
+
 ## [0.11.1] - 2026-09-14
 
 ### Removed
